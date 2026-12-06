@@ -67,14 +67,7 @@
     ]
   },
   "banhos": {
-    "regra": "Um banho a cada 35 a 40 dias, no pacote mensal da Petlove.",
-    "historico": [
-      { "data": "2026-09-04", "local": "Petlove", "nota": "" },
-      { "data": "2026-10-09", "local": "Petlove", "nota": "" },
-      { "data": "2026-11-07", "local": "Petlove", "nota": "" },
-      { "data": "2026-11-08", "local": "Cobasi", "nota": "Emergência, depois de vômito" },
-      { "data": "2026-12-06", "local": "Petlove", "nota": "" }
-    ],
+    "regra": "Um banho a cada 35 a 40 dias. O plano Petlove dá 1 banho por mês, com vencimento no dia 30.",
     "cuidados": [
       "Água morna e secagem completa, por causa da bronquite.",
       "Evitar corrente de ar logo depois do banho.",
@@ -86,10 +79,30 @@
     "crmv": "CRMV-SP 42634",
     "clinica": "Centro Veterinário Vila Mariana",
     "endereco": "Rua Humberto I, 899, Vila Mariana, São Paulo/SP",
-    "telefones": ["(11) 5572-6284", "(11) 94717-4228"],
+    "telefones": [
+      "(11) 5572-6284",
+      "(11) 94717-4228"
+    ],
     "horario": "Segunda a sexta, 7h às 22h. Sábado e domingo, 8h às 17h.",
     "foraDoHorario": "Fora do horário, ir a um hospital veterinário 24 horas.",
     "ultimaConsulta": "2026-07-28",
     "observacao": "A clínica cobra nova avaliação quando o pedido ou o retorno passam de 30 dias."
+  },
+  "planos": {
+    "petlove": {
+      "assinatura": {
+        "valor": 383.76,
+        "pagoEm": "2026-08-29",
+        "renovaEm": "2027-08-29",
+        "nota": "Assinatura anual + clube Petlove"
+      },
+      "banhos": {
+        "ativoDesde": "2026-08-30",
+        "renovaEm": "2026-12-30",
+        "valorMensal": 56.25,
+        "banhosPorMes": 1,
+        "diaVencimento": 30
+      }
+    }
   }
 }

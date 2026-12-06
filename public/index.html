@@ -138,8 +138,12 @@
   .gate { max-width: 360px; margin: 18vh auto 0; padding: 0 14px; }
   .hidden { display: none; }
   a { color: var(--accent); }
-  .fotos { display:flex; gap:8px; overflow-x:auto; margin:0 0 6px; scroll-snap-type:x mandatory; }
-  .fotos img { height:220px; width:auto; border-radius:12px; scroll-snap-align:start; flex:none; }
+  .hero { width:100%; height:240px; object-fit:cover; object-position:50% 40%; border-radius:14px; display:block; margin:0 0 10px; }
+  .big { background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:8px 0; }
+  .big .n { font-size:22px; font-weight:700; }
+  .alert { background:var(--danger); color:#fff; border-radius:12px; padding:10px 14px; margin:10px 0; font-weight:600; }
+  .tot { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--line); }
+  details.sub2 > summary { cursor:pointer; padding:10px 0; color:var(--accent); font-weight:600; }
   .foot { text-align: center; margin-top: 28px; }
   .foot button { background: none; border: 0; color: var(--muted); text-decoration: underline; min-height: 36px; }
 </style>
@@ -158,52 +162,111 @@
 </section>
 
 <main id="app" class="hidden">
+  <img class="hero" src="fotos/carro.jpg" alt="Wasabi com o rosto encostado no banco do carro">
   <h1>Wasabi 🖤</h1>
   <p class="sub" id="headline"></p>
-  <div class="fotos">
-    <img src="fotos/cadeirinha.jpg" alt="Wasabi de casaquinho na cadeirinha" loading="lazy">
-    <img src="fotos/carro.jpg" alt="Wasabi no carro" loading="lazy">
-    <img src="fotos/piso.jpg" alt="Wasabi no piso de ladrilho" loading="lazy">
-  </div>
+  <div id="stockAlert" class="alert hidden"></div>
+
+  <details class="card" open id="bathCard">
+    <summary><h2>Banhos</h2></summary>
+    <div class="body">
+      <div id="bathHighlight"></div>
+      <details class="sub2"><summary>Registrar banho</summary>
+        <form id="bathForm" autocomplete="off">
+          <div class="row">
+            <div><label for="bDate">Data</label><input id="bDate" type="date" required></div>
+            <div><label for="bLocal">Onde</label>
+              <select id="bLocal"><option>Petlove</option><option>Cobasi</option><option>Outro</option></select></div>
+          </div>
+          <label for="bValor">Valor em R$ (0 se for do plano)</label>
+          <input id="bValor" type="number" inputmode="decimal" step="0.01" min="0" value="0">
+          <label for="bNota">Observação (opcional)</label>
+          <input id="bNota" maxlength="200" placeholder="Ex.: escovação de dentes">
+          <button class="primary" id="bSave" type="submit">Registrar banho</button>
+          <div id="bMsg" class="msg" role="status"></div>
+        </form>
+      </details>
+      <h3>Todos os banhos</h3>
+      <div id="bathList"></div>
+      <h3>Cuidados</h3>
+      <div id="bathCare"></div>
+    </div>
+  </details>
 
   <details class="card" open id="medsCard">
     <summary><h2>Remédios</h2></summary>
     <div class="body">
       <div id="lastDoses"></div>
+      <div id="stockBox"></div>
 
       <form id="doseForm" autocomplete="off">
         <label for="remedy">Remédio</label>
-        <input id="remedy" list="remedyList" maxlength="60" placeholder="Nome do remédio" required>
+        <input id="remedy" list="remedyList" maxlength="60" required>
         <datalist id="remedyList"></datalist>
-
         <div class="row">
-          <div>
-            <label for="dose">Dose (opcional)</label>
-            <input id="dose" maxlength="40" placeholder="Ex.: 1 comprimido">
-          </div>
-          <div>
-            <label for="by">Quem deu</label>
-            <select id="by">
-              <option>Marcus</option>
-              <option>Alyne</option>
-              <option>Outro</option>
-            </select>
-          </div>
+          <div><label for="dose">Dose</label><input id="dose" maxlength="40"></div>
+          <div><label for="comp">Comprimidos usados</label>
+            <input id="comp" type="number" inputmode="decimal" step="0.5" min="0" max="10"></div>
         </div>
-
-        <label for="when">Data e hora</label>
-        <input id="when" type="datetime-local" required>
-
+        <div class="row">
+          <div><label for="by">Quem deu</label>
+            <select id="by"><option>Marcus</option><option>Alyne</option><option>Outro</option></select></div>
+          <div><label for="when">Data e hora</label><input id="when" type="datetime-local" required></div>
+        </div>
         <label for="note">Observação (opcional)</label>
         <textarea id="note" maxlength="200" placeholder="Ex.: tosse depois da chuva"></textarea>
-
         <button class="primary" id="saveBtn" type="submit">Registrar dose</button>
         <div id="doseMsg" class="msg" role="status"></div>
       </form>
 
-      <h3>Histórico</h3>
+      <h3>Todas as doses</h3>
       <div id="history"></div>
+
+      <details class="sub2"><summary>Registrar compra de comprimidos</summary>
+        <form id="buyForm" autocomplete="off">
+          <div class="row">
+            <div><label for="cDate">Data</label><input id="cDate" type="date" required></div>
+            <div><label for="cQtd">Comprimidos</label><input id="cQtd" type="number" inputmode="decimal" step="1" min="1" required></div>
+          </div>
+          <label for="cValor">Valor total em R$</label>
+          <input id="cValor" type="number" inputmode="decimal" step="0.01" min="0" value="0">
+          <label for="cNota">Observação (opcional)</label>
+          <input id="cNota" maxlength="200" placeholder="Ex.: 4 caixas de 10">
+          <button class="primary" id="cSave" type="submit">Registrar compra</button>
+          <div id="cMsg" class="msg" role="status"></div>
+        </form>
+      </details>
     </div>
+  </details>
+
+  <details class="card" id="moneyCard">
+    <summary><h2>Despesas</h2></summary>
+    <div class="body">
+      <div id="moneyTotals"></div>
+      <details class="sub2"><summary>Registrar despesa</summary>
+        <form id="expForm" autocomplete="off">
+          <div class="row">
+            <div><label for="eDate">Data</label><input id="eDate" type="date" required></div>
+            <div><label for="eCat">Categoria</label>
+              <select id="eCat"><option>Remédio</option><option>Banho extra</option><option>Plano</option><option>Ração</option><option>Consulta</option><option>Exame</option><option>Outro</option></select></div>
+          </div>
+          <label for="eDesc">Descrição</label>
+          <input id="eDesc" maxlength="80" required>
+          <label for="eValor">Valor em R$</label>
+          <input id="eValor" type="number" inputmode="decimal" step="0.01" min="0.01" required>
+          <button class="primary" id="eSave" type="submit">Registrar despesa</button>
+          <div id="eMsg" class="msg" role="status"></div>
+        </form>
+      </details>
+      <h3>Lançamentos</h3>
+      <div id="moneyList"></div>
+      <p class="sub">Banhos com valor e compras de comprimidos entram aqui sozinhos.</p>
+    </div>
+  </details>
+
+  <details class="card" id="planCard">
+    <summary><h2>Planos Petlove</h2></summary>
+    <div class="body" id="planBody"></div>
   </details>
 
   <details class="card" id="foodCard">
@@ -214,11 +277,6 @@
   <details class="card" id="healthCard">
     <summary><h2>Saúde e pendências</h2></summary>
     <div class="body" id="healthBody"></div>
-  </details>
-
-  <details class="card" id="bathCard">
-    <summary><h2>Banhos</h2></summary>
-    <div class="body" id="bathBody"></div>
   </details>
 
   <details class="card" id="vetCard">
@@ -232,386 +290,306 @@
 <script>
 (function () {
   "use strict";
-
   var TZ = "America/Sao_Paulo";
+  var DEF_REMEDY = "Prednisolona", DEF_DOSE = "10 mg (½ comprimido de 20 mg)", DEF_COMP = "0.5";
+  var LOW_STOCK = 10;
   var pin = "";
   try { pin = localStorage.getItem("wasabinha_pin") || ""; } catch (e) { pin = ""; }
-
-  var state = { profile: null, log: [] };
+  var S = { profile: null, log: [], banhos: [], despesas: [], compras: [], saldo: 0 };
 
   function $(id) { return document.getElementById(id); }
+  function el(tag, text, cls) { var n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function brl(v) { return Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+  function num(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
 
-  function el(tag, text, className) {
-    var node = document.createElement(tag);
-    if (text != null) node.textContent = text;
-    if (className) node.className = className;
-    return node;
+  function todayStr() { return new Date().toLocaleDateString("sv-SE", { timeZone: TZ }); }
+  function dayNum(str) { var p = str.split("-").map(Number); return Date.UTC(p[0], p[1] - 1, p[2]) / 86400000; }
+  function brDate(str) { var p = str.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+  function addDays(str, n) { var d = new Date((dayNum(str) + n) * 86400000); return d.toISOString().slice(0, 10); }
+  function diffDays(a, b) { return Math.round(dayNum(b) - dayNum(a)); }
+  function dayWord(n) { return n + (n === 1 ? " dia" : " dias"); }
+  function tsDate(iso) { return new Date(iso).toLocaleDateString("sv-SE", { timeZone: TZ }); }
+  function fmtDay(iso) { return new Date(iso).toLocaleDateString("pt-BR", { timeZone: TZ, weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" }); }
+  function fmtTime(iso) { return new Date(iso).toLocaleTimeString("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }); }
+  function agoDose(iso) {
+    var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (m < 1) return "agora";
+    if (m < 60) return "há " + m + " min";
+    var h = Math.round(m / 60);
+    if (h < 24) return "há " + h + " h";
+    return "há " + dayWord(Math.round(h / 24));
   }
-
-  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
-
-  function fmtDate(iso) {
-    return new Date(iso).toLocaleDateString("pt-BR", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric" });
+  function relDays(dateStr) {
+    var d = diffDays(dateStr, todayStr());
+    if (d === 0) return "hoje";
+    if (d > 0) return "há " + dayWord(d);
+    return "em " + dayWord(-d);
   }
-  function fmtDay(iso) {
-    return new Date(iso).toLocaleDateString("pt-BR", { timeZone: TZ, weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
-  }
-  function fmtTime(iso) {
-    return new Date(iso).toLocaleTimeString("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
-  }
-  function fmtDateTime(iso) { return fmtDate(iso) + " às " + fmtTime(iso); }
-
-  function ago(iso) {
-    var diff = Date.now() - new Date(iso).getTime();
-    var minutes = Math.round(diff / 60000);
-    if (minutes < 1) return "agora";
-    if (minutes < 60) return "há " + minutes + " min";
-    var hours = Math.round(minutes / 60);
-    if (hours < 24) return "há " + hours + " h";
-    var days = Math.round(hours / 24);
-    return "há " + days + (days === 1 ? " dia" : " dias");
-  }
-
-  function dateOnlyBr(isoDate) {
-    var p = isoDate.split("-");
-    return p[2] + "/" + p[1] + "/" + p[0];
-  }
-
-  function addDaysBr(isoDate, days) {
-    var p = isoDate.split("-").map(Number);
-    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + days, 12));
-    return d.toLocaleDateString("pt-BR", { timeZone: "UTC", day: "2-digit", month: "2-digit", year: "numeric" });
-  }
-
   function ageText(birthIso) {
-    var b = birthIso.split("-").map(Number);
-    var now = new Date();
+    var b = birthIso.split("-").map(Number), now = new Date();
     var months = (now.getFullYear() - b[0]) * 12 + (now.getMonth() + 1 - b[1]);
     if (now.getDate() < b[2]) months -= 1;
-    var years = Math.floor(months / 12);
-    var rest = months % 12;
-    var text = years + (years === 1 ? " ano" : " anos");
-    if (rest > 0) text += " e " + rest + (rest === 1 ? " mês" : " meses");
-    return text;
+    var y = Math.floor(months / 12), r = months % 12;
+    return y + (y === 1 ? " ano" : " anos") + (r > 0 ? " e " + r + (r === 1 ? " mês" : " meses") : "");
+  }
+  function nowLocalInput() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
+
+  /* dia 30 de cada mes (fevereiro usa o ultimo dia) */
+  function day30(y, m) { var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); var d = Math.min(30, last); return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0"); }
+  function cycle(today) {
+    var p = today.split("-").map(Number), y = p[0], m = p[1] - 1;
+    var thisDue = day30(y, m);
+    var start, next;
+    if (today >= thisDue) { start = thisDue; next = m === 11 ? day30(y + 1, 0) : day30(y, m + 1); }
+    else { start = m === 0 ? day30(y - 1, 11) : day30(y, m - 1); next = thisDue; }
+    return { start: start, next: next };
   }
 
-  function nowLocalInput() {
-    var d = new Date();
-    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-    return d.toISOString().slice(0, 16);
-  }
-
-  function showGate(message) {
-    $("app").classList.add("hidden");
-    $("gate").classList.remove("hidden");
-    var m = $("gateMsg");
-    m.textContent = message || "";
-    m.className = "msg" + (message ? " error" : "");
+  function showGate(msg) {
+    $("app").classList.add("hidden"); $("gate").classList.remove("hidden");
+    var m = $("gateMsg"); m.textContent = msg || ""; m.className = "msg" + (msg ? " error" : "");
     $("pin").focus();
   }
-
-  function showApp() {
-    $("gate").classList.add("hidden");
-    $("app").classList.remove("hidden");
-  }
+  function showApp() { $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); }
 
   function api(method, query, body) {
-    var options = { method: method, headers: { "x-pin": pin } };
-    if (body) {
-      options.headers["content-type"] = "application/json";
-      options.body = JSON.stringify(body);
-    }
-    return fetch("/api/wasabi" + (query || ""), options).then(function (res) {
+    var o = { method: method, headers: { "x-pin": pin } };
+    if (body) { o.headers["content-type"] = "application/json"; o.body = JSON.stringify(body); }
+    return fetch("/api/wasabi" + (query || ""), o).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (res.status === 401) { var e = new Error("pin"); e.code = 401; throw e; }
-        if (!res.ok) { throw new Error(data.error || "Erro inesperado."); }
+        if (!res.ok) throw new Error(data.error || "Erro inesperado.");
         return data;
       });
     });
   }
-
-  function load() {
-    return api("GET").then(function (data) {
-      state.profile = data.profile;
-      state.log = data.log || [];
-      showApp();
-      renderAll();
-    });
+  function apply(data) {
+    S.profile = data.profile; S.log = data.log || []; S.banhos = data.banhos || [];
+    S.despesas = data.despesas || []; S.compras = data.compras || []; S.saldo = data.saldoComprimidos;
+    showApp(); renderAll();
   }
-
-  /* ---------- Remedios ---------- */
-
-  function renderMeds() {
-    var log = state.log;
-
-    var lastBox = $("lastDoses");
-    clear(lastBox);
-    var seen = {};
-    var latest = [];
-    log.forEach(function (entry) {
-      var key = entry.remedy.toLowerCase();
-      if (!seen[key]) { seen[key] = true; latest.push(entry); }
-    });
-    if (latest.length === 0) {
-      lastBox.appendChild(el("p", "Nenhuma dose registrada ainda.", "sub"));
-    } else {
-      latest.forEach(function (entry) {
-        var box = el("div", null, "last");
-        var info = el("div");
-        info.appendChild(el("strong", entry.remedy));
-        info.appendChild(el("span", "Última dose " + ago(entry.ts) + " (" + fmtDateTime(entry.ts) + "), " + entry.by));
-        var again = el("button", "Dar de novo", "small");
-        again.type = "button";
-        again.addEventListener("click", function () {
-          $("remedy").value = entry.remedy;
-          $("dose").value = entry.dose || "";
-          $("by").value = entry.by;
-          $("when").value = nowLocalInput();
-          $("remedy").scrollIntoView({ behavior: "smooth", block: "center" });
-          $("saveBtn").focus();
-        });
-        box.appendChild(info);
-        box.appendChild(again);
-        lastBox.appendChild(box);
-      });
-    }
-
-    var list = $("remedyList");
-    clear(list);
-    Object.keys(seen).forEach(function (key) {
-      var option = document.createElement("option");
-      var found = latest.filter(function (e) { return e.remedy.toLowerCase() === key; })[0];
-      option.value = found.remedy;
-      list.appendChild(option);
-    });
-
-    var history = $("history");
-    clear(history);
-    if (log.length === 0) {
-      history.appendChild(el("p", "O histórico vai aparecer aqui.", "sub"));
-      return;
-    }
-    var lastDay = "";
-    log.forEach(function (entry) {
-      var day = fmtDay(entry.ts);
-      if (day !== lastDay) {
-        history.appendChild(el("div", day, "day"));
-        lastDay = day;
-      }
-      var row = el("div", null, "entry");
-      var left = el("div");
-      var title = fmtTime(entry.ts) + "  " + entry.remedy + (entry.dose ? " (" + entry.dose + ")" : "");
-      left.appendChild(el("div", title));
-      var meta = "Quem deu: " + entry.by + (entry.note ? ". " + entry.note : "");
-      left.appendChild(el("div", meta, "meta"));
-      var del = el("button", "Apagar", "small danger");
-      del.type = "button";
-      var armed = false;
-      var timer = null;
-      del.addEventListener("click", function () {
-        if (!armed) {
-          armed = true;
-          del.textContent = "Confirmar?";
-          timer = setTimeout(function () { armed = false; del.textContent = "Apagar"; }, 4000);
-          return;
-        }
-        clearTimeout(timer);
-        del.disabled = true;
-        api("DELETE", "?id=" + encodeURIComponent(entry.id)).then(function (data) {
-          state.log = data.log;
-          renderMeds();
-        }).catch(handleError($("doseMsg")));
-      });
-      row.appendChild(left);
-      row.appendChild(del);
-      history.appendChild(row);
-    });
-  }
-
-  function setMsg(node, text, kind) {
-    node.textContent = text || "";
-    node.className = "msg" + (kind ? " " + kind : "");
-  }
-
-  function handleError(msgNode) {
-    return function (error) {
-      if (error && error.code === 401) {
-        try { localStorage.removeItem("wasabinha_pin"); } catch (e) {}
-        pin = "";
-        showGate("PIN incorreto ou alterado. Entre de novo.");
-        return;
-      }
-      setMsg(msgNode, error && error.message ? error.message : "Erro inesperado.", "error");
+  function load() { return api("GET").then(apply); }
+  function setMsg(n, t, k) { n.textContent = t || ""; n.className = "msg" + (k ? " " + k : ""); }
+  function onErr(msgNode) {
+    return function (e) {
+      if (e && e.code === 401) { try { localStorage.removeItem("wasabinha_pin"); } catch (x) {} pin = ""; showGate("PIN incorreto ou alterado. Entre de novo."); return; }
+      setMsg(msgNode, e && e.message ? e.message : "Erro inesperado.", "error");
     };
   }
 
-  /* ---------- Informacoes ---------- */
-
-  function kv(parent, pairs) {
-    var dl = el("dl", null, "kv");
-    pairs.forEach(function (pair) {
-      dl.appendChild(el("dt", pair[0]));
-      dl.appendChild(el("dd", pair[1]));
+  function delButton(tipo, id, msgNode) {
+    var b = el("button", "Apagar", "small danger"); b.type = "button";
+    var armed = false, t = null;
+    b.addEventListener("click", function () {
+      if (!armed) { armed = true; b.textContent = "Confirmar?"; t = setTimeout(function () { armed = false; b.textContent = "Apagar"; }, 4000); return; }
+      clearTimeout(t); b.disabled = true;
+      api("DELETE", "?tipo=" + tipo + "&id=" + encodeURIComponent(id)).then(apply).catch(onErr(msgNode));
     });
-    parent.appendChild(dl);
+    return b;
   }
+  function row(left, right) { var r = el("div", null, "entry"); r.appendChild(left); if (right) r.appendChild(right); return r; }
 
-  function bullets(parent, items) {
-    var ul = el("ul");
-    items.forEach(function (text) { ul.appendChild(el("li", text)); });
-    parent.appendChild(ul);
-  }
-
-  function renderInfo() {
-    var p = state.profile;
-    var kg = String(p.peso.kg).replace(".", ",");
-    $("headline").textContent = p.raca + ", " + p.sexo.toLowerCase() + ", " + ageText(p.nascimentoAprox) + ", " + kg + " kg";
-
-    var food = $("foodBody");
-    clear(food);
-    kv(food, [
-      ["Ração", p.alimentacao.racao],
-      ["Porção", p.alimentacao.porRefeicao + " por refeição, " + p.alimentacao.vezesPorDia + " vezes ao dia (" + p.alimentacao.totalDia + " no total)"],
-      ["Horários", p.alimentacao.horarios],
-      ["Peso", kg + " kg em " + dateOnlyBr(p.peso.data)],
-      ["Escore", p.peso.escore],
-      ["Origem", p.alimentacao.origem]
-    ]);
-    bullets(food, p.alimentacao.notas);
-
-    var health = $("healthBody");
-    clear(health);
-    health.appendChild(el("h3", "Histórico"));
-    bullets(health, p.saude.historico);
-    health.appendChild(el("h3", "Suspeita atual"));
-    health.appendChild(el("p", p.saude.suspeitaAtual));
-    health.appendChild(el("h3", "Exames pedidos"));
-    health.appendChild(el("p", p.saude.exames.situacao, "warn"));
-    health.appendChild(el("p", "Laboratoriais"));
-    bullets(health, p.saude.exames.laboratoriais);
-    health.appendChild(el("p", "Imagem"));
-    bullets(health, p.saude.exames.imagem);
-    health.appendChild(el("p", "Preparo"));
-    bullets(health, p.saude.exames.preparo);
-    health.appendChild(el("h3", "Perguntas para a próxima consulta"));
-    bullets(health, p.saude.perguntasProximaConsulta);
-    health.appendChild(el("h3", "Ir ao veterinário na hora se houver"));
-    bullets(health, p.saude.sinaisDeAlerta);
-
-    var bath = $("bathBody");
-    clear(bath);
-    var hist = p.banhos.historico.slice().sort(function (a, b) { return a.data < b.data ? 1 : -1; });
-    var lastRegular = hist.filter(function (b) { return !/emerg/i.test(b.nota); })[0] || hist[0];
-    bath.appendChild(el("p", p.banhos.regra));
-    if (lastRegular) {
-      bath.appendChild(el("p", "Próximo banho previsto entre " + addDaysBr(lastRegular.data, 35) + " e " + addDaysBr(lastRegular.data, 40) + "."));
+  /* ---------- Banhos ---------- */
+  function renderBaths() {
+    var box = $("bathHighlight"); clear(box);
+    var list = S.banhos, today = todayStr();
+    if (list.length) {
+      var last = list[0];
+      var b1 = el("div", null, "big");
+      b1.appendChild(el("div", "Último banho"));
+      b1.appendChild(el("div", brDate(last.date) + " (" + relDays(last.date) + ")", "n"));
+      b1.appendChild(el("div", last.local + (last.valor > 0 ? ", " + brl(last.valor) : "") + (last.nota ? ". " + last.nota : ""), "sub"));
+      box.appendChild(b1);
+      var from = addDays(last.date, 35), to = addDays(last.date, 40);
+      var b2 = el("div", null, "big");
+      b2.appendChild(el("div", "Próximo banho (previsão)"));
+      b2.appendChild(el("div", brDate(from) + " a " + brDate(to), "n"));
+      var dd = diffDays(today, from);
+      b2.appendChild(el("div", dd > 0 ? "Começa a janela em " + dayWord(dd) + " (35 a 40 dias depois do último)." : (diffDays(today, to) >= 0 ? "Já está na janela de banho." : "A janela já passou."), "sub"));
+      box.appendChild(b2);
     }
-    bath.appendChild(el("h3", "Histórico"));
-    bullets(bath, hist.map(function (b) {
-      return dateOnlyBr(b.data) + ", " + b.local + (b.nota ? " (" + b.nota + ")" : "");
-    }));
-    bath.appendChild(el("h3", "Cuidados"));
-    bullets(bath, p.banhos.cuidados);
+    var c = cycle(today);
+    var used = list.filter(function (b) { return /petlove/i.test(b.local) && b.date >= c.start && b.date < c.next; }).length;
+    var left = Math.max(0, 1 - used);
+    var b3 = el("div", null, "big");
+    b3.appendChild(el("div", "Plano Petlove"));
+    b3.appendChild(el("div", left + (left === 1 ? " banho disponível" : " banhos disponíveis"), "n"));
+    b3.appendChild(el("div", "Vence em " + brDate(c.next) + " (" + dayWord(diffDays(today, c.next)) + "). O ciclo vai sempre do dia 30 ao dia 30.", "sub"));
+    box.appendChild(b3);
 
-    var vet = $("vetBody");
-    clear(vet);
-    var v = p.veterinaria;
-    kv(vet, [
-      ["Médica", v.medica + ", " + v.crmv],
-      ["Clínica", v.clinica],
-      ["Endereço", v.endereco],
-      ["Horário", v.horario],
-      ["Última consulta", dateOnlyBr(v.ultimaConsulta)]
-    ]);
-    var phones = el("p", "Telefones: ");
-    v.telefones.forEach(function (tel, i) {
-      var a = document.createElement("a");
-      a.href = "tel:" + tel.replace(/[^0-9+]/g, "");
-      a.textContent = tel;
-      phones.appendChild(a);
-      if (i < v.telefones.length - 1) phones.appendChild(document.createTextNode(" | "));
+    var l = $("bathList"); clear(l);
+    list.forEach(function (b) {
+      var left2 = el("div");
+      left2.appendChild(el("div", brDate(b.date) + ", " + b.local + (b.valor > 0 ? ", " + brl(b.valor) : "")));
+      if (b.nota) left2.appendChild(el("div", b.nota, "meta"));
+      l.appendChild(row(left2, delButton("banho", b.id, $("bMsg"))));
     });
-    vet.appendChild(phones);
-    vet.appendChild(el("p", v.foraDoHorario));
-    vet.appendChild(el("p", v.observacao, "sub"));
+    var care = $("bathCare"); clear(care);
+    var ul = el("ul"); S.profile.banhos.cuidados.forEach(function (t) { ul.appendChild(el("li", t)); }); care.appendChild(ul);
   }
 
-  function renderAll() {
-    renderMeds();
-    renderInfo();
+  /* ---------- Remedios ---------- */
+  function renderMeds() {
+    var box = $("lastDoses"); clear(box);
+    var seen = {}, latest = [];
+    S.log.forEach(function (e) { var k = e.remedy.toLowerCase(); if (!seen[k]) { seen[k] = true; latest.push(e); } });
+    if (!latest.length) box.appendChild(el("p", "Nenhuma dose registrada ainda.", "sub"));
+    latest.forEach(function (e) {
+      var big = el("div", null, "big");
+      big.appendChild(el("div", "Última dose de " + e.remedy));
+      big.appendChild(el("div", fmtDay(e.ts) + " às " + fmtTime(e.ts), "n"));
+      big.appendChild(el("div", agoDose(e.ts) + ", " + e.by + (e.dose ? ". " + e.dose : ""), "sub"));
+      box.appendChild(big);
+    });
+    var dl = $("remedyList"); clear(dl);
+    var names = {}; names[DEF_REMEDY.toLowerCase()] = DEF_REMEDY;
+    latest.forEach(function (e) { names[e.remedy.toLowerCase()] = e.remedy; });
+    Object.keys(names).forEach(function (k) { var o = document.createElement("option"); o.value = names[k]; dl.appendChild(o); });
+
+    var sb = $("stockBox"); clear(sb);
+    var big = el("div", null, "big");
+    big.appendChild(el("div", "Saldo de comprimidos (20 mg)"));
+    big.appendChild(el("div", num(S.saldo) + " comprimidos", "n"));
+    big.appendChild(el("div", "Dá para cerca de " + Math.floor(S.saldo / 0.5) + " doses de ½ comprimido. Cada dose registrada desconta do saldo.", "sub"));
+    sb.appendChild(big);
+    var al = $("stockAlert");
+    if (S.saldo <= LOW_STOCK) { al.textContent = "Saldo baixo: " + num(S.saldo) + " comprimidos de prednisolona. Hora de comprar mais."; al.classList.remove("hidden"); }
+    else al.classList.add("hidden");
+
+    var h = $("history"); clear(h);
+    if (!S.log.length) h.appendChild(el("p", "O histórico vai aparecer aqui.", "sub"));
+    var lastDay = "";
+    S.log.forEach(function (e) {
+      var day = fmtDay(e.ts);
+      if (day !== lastDay) { h.appendChild(el("div", day, "day")); lastDay = day; }
+      var left = el("div");
+      left.appendChild(el("div", fmtTime(e.ts) + "  " + e.remedy + (e.dose ? " (" + e.dose + ")" : "")));
+      left.appendChild(el("div", "Quem deu: " + e.by + (e.note ? ". " + e.note : ""), "meta"));
+      h.appendChild(row(left, delButton("dose", e.id, $("doseMsg"))));
+    });
   }
 
-  /* ---------- Eventos ---------- */
+  /* ---------- Despesas ---------- */
+  function allExpenses() {
+    var out = [];
+    S.despesas.forEach(function (d) { out.push({ date: d.date, cat: d.categoria, desc: d.desc, valor: d.valor, tipo: "despesa", id: d.id }); });
+    S.banhos.forEach(function (b) { if (b.valor > 0) out.push({ date: b.date, cat: "Banho extra", desc: "Banho, " + b.local + (b.nota ? " (" + b.nota + ")" : ""), valor: b.valor, tipo: null }); });
+    S.compras.forEach(function (c) { if (c.valor > 0) out.push({ date: c.date, cat: "Remédio", desc: "Compra de " + num(c.comprimidos) + " comprimidos de prednisolona 20 mg" + (c.nota ? " (" + c.nota + ")" : ""), valor: c.valor, tipo: "compra", id: c.id }); });
+    out.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    return out;
+  }
+  function renderMoney() {
+    var list = allExpenses(), totals = $("moneyTotals"); clear(totals);
+    var byMonth = {}, all = 0;
+    list.forEach(function (e) { var m = e.date.slice(0, 7); byMonth[m] = (byMonth[m] || 0) + e.valor; all += e.valor; });
+    var t = el("div", null, "tot"); t.appendChild(el("strong", "Total geral")); t.appendChild(el("strong", brl(all))); totals.appendChild(t);
+    Object.keys(byMonth).sort().reverse().forEach(function (m) {
+      var r = el("div", null, "tot"); var p = m.split("-");
+      r.appendChild(el("span", p[1] + "/" + p[0])); r.appendChild(el("span", brl(byMonth[m]))); totals.appendChild(r);
+    });
+    var l = $("moneyList"); clear(l);
+    list.forEach(function (e) {
+      var left = el("div");
+      left.appendChild(el("div", brDate(e.date) + ", " + brl(e.valor)));
+      left.appendChild(el("div", e.cat + ". " + e.desc, "meta"));
+      l.appendChild(row(left, e.tipo ? delButton(e.tipo, e.id, $("eMsg")) : null));
+    });
+  }
 
-  $("gateForm").addEventListener("submit", function (event) {
-    event.preventDefault();
-    pin = $("pin").value.trim();
-    var btn = event.target.querySelector("button");
-    btn.disabled = true;
-    setMsg($("gateMsg"), "Entrando...", "");
-    load().then(function () {
-      try { localStorage.setItem("wasabinha_pin", pin); } catch (e) {}
-      $("pin").value = "";
-    }).catch(function (error) {
-      if (error && error.code === 401) showGate("PIN incorreto.");
-      else showGate(error && error.message ? error.message : "Erro inesperado.");
-    }).then(function () { btn.disabled = false; });
+  /* ---------- Planos ---------- */
+  function renderPlans() {
+    var today = todayStr();
+    var p = S.profile.planos.petlove, b = $("planBody"); clear(b);
+    var a = p.assinatura, pl = p.banhos;
+    var big1 = el("div", null, "big");
+    big1.appendChild(el("div", "Assinatura anual (+ clube)"));
+    big1.appendChild(el("div", brl(a.valor) + " por ano", "n"));
+    big1.appendChild(el("div", "Paga em " + brDate(a.pagoEm) + ". Renova em " + brDate(a.renovaEm) + ", faltam " + dayWord(diffDays(today, a.renovaEm)) + ".", "sub"));
+    b.appendChild(big1);
+    var big2 = el("div", null, "big");
+    big2.appendChild(el("div", "Plano de banhos"));
+    big2.appendChild(el("div", brl(pl.valorMensal) + " por mês, " + pl.banhosPorMes + " banho por mês", "n"));
+    big2.appendChild(el("div", "Ativo desde " + brDate(pl.ativoDesde) + ". Renova em " + brDate(pl.renovaEm) + ", faltam " + dayWord(diffDays(today, pl.renovaEm)) + ". Vencimento do banho do mês: dia " + pl.diaVencimento + ".", "sub"));
+    b.appendChild(big2);
+  }
+  /* ---------- Informacoes ---------- */
+  function kv(parent, pairs) { var dl = el("dl", null, "kv"); pairs.forEach(function (x) { dl.appendChild(el("dt", x[0])); dl.appendChild(el("dd", x[1])); }); parent.appendChild(dl); }
+  function bullets(parent, items) { var ul = el("ul"); items.forEach(function (t) { ul.appendChild(el("li", t)); }); parent.appendChild(ul); }
+  function renderInfo() {
+    var p = S.profile, kg = String(p.peso.kg).replace(".", ",");
+    $("headline").textContent = p.raca + ", " + p.sexo.toLowerCase() + ", " + ageText(p.nascimentoAprox) + ", " + kg + " kg";
+    var f = $("foodBody"); clear(f);
+    kv(f, [["Ração", p.alimentacao.racao], ["Porção", p.alimentacao.porRefeicao + " por refeição, " + p.alimentacao.vezesPorDia + " vezes ao dia (" + p.alimentacao.totalDia + " no total)"], ["Horários", p.alimentacao.horarios], ["Peso", kg + " kg em " + brDate(p.peso.data)], ["Escore", p.peso.escore], ["Origem", p.alimentacao.origem]]);
+    bullets(f, p.alimentacao.notas);
+    var h = $("healthBody"); clear(h);
+    h.appendChild(el("h3", "Histórico")); bullets(h, p.saude.historico);
+    h.appendChild(el("h3", "Suspeita atual")); h.appendChild(el("p", p.saude.suspeitaAtual));
+    h.appendChild(el("h3", "Exames pedidos")); h.appendChild(el("p", p.saude.exames.situacao, "warn"));
+    h.appendChild(el("p", "Laboratoriais")); bullets(h, p.saude.exames.laboratoriais);
+    h.appendChild(el("p", "Imagem")); bullets(h, p.saude.exames.imagem);
+    h.appendChild(el("p", "Preparo")); bullets(h, p.saude.exames.preparo);
+    h.appendChild(el("h3", "Perguntas para a próxima consulta")); bullets(h, p.saude.perguntasProximaConsulta);
+    h.appendChild(el("h3", "Ir ao veterinário na hora se houver")); bullets(h, p.saude.sinaisDeAlerta);
+    var v = p.veterinaria, vet = $("vetBody"); clear(vet);
+    kv(vet, [["Médica", v.medica + ", " + v.crmv], ["Clínica", v.clinica], ["Endereço", v.endereco], ["Horário", v.horario], ["Última consulta", brDate(v.ultimaConsulta)]]);
+    var ph = el("p", "Telefones: ");
+    v.telefones.forEach(function (tel, i) { var a = document.createElement("a"); a.href = "tel:" + tel.replace(/[^0-9+]/g, ""); a.textContent = tel; ph.appendChild(a); if (i < v.telefones.length - 1) ph.appendChild(document.createTextNode(" | ")); });
+    vet.appendChild(ph); vet.appendChild(el("p", v.foraDoHorario)); vet.appendChild(el("p", v.observacao, "sub"));
+  }
+
+  function renderAll() { renderBaths(); renderMeds(); renderMoney(); renderPlans(); renderInfo(); }
+
+  /* ---------- Formularios ---------- */
+  function resetDose() { $("remedy").value = DEF_REMEDY; $("dose").value = DEF_DOSE; $("comp").value = DEF_COMP; $("when").value = nowLocalInput(); $("note").value = ""; }
+  function submit(form, btn, msg, tipo, payload, after) {
+    btn.disabled = true; setMsg(msg, "Salvando...", "");
+    api("POST", "?tipo=" + tipo, payload).then(function (d) { apply(d); after(); setMsg(msg, "Registrado.", "ok"); }).catch(onErr(msg)).then(function () { btn.disabled = false; });
+  }
+
+  $("gateForm").addEventListener("submit", function (ev) {
+    ev.preventDefault(); pin = $("pin").value.trim();
+    var btn = ev.target.querySelector("button"); btn.disabled = true; setMsg($("gateMsg"), "Entrando...", "");
+    load().then(function () { try { localStorage.setItem("wasabinha_pin", pin); } catch (e) {} $("pin").value = ""; })
+      .catch(function (e) { if (e && e.code === 401) showGate("PIN incorreto."); else showGate(e && e.message ? e.message : "Erro inesperado."); })
+      .then(function () { btn.disabled = false; });
   });
-
-  $("doseForm").addEventListener("submit", function (event) {
-    event.preventDefault();
-    var btn = $("saveBtn");
-    var when = new Date($("when").value);
-    if (Number.isNaN(when.getTime())) { setMsg($("doseMsg"), "Informe a data e a hora.", "error"); return; }
-    btn.disabled = true;
-    setMsg($("doseMsg"), "Salvando...", "");
-    api("POST", "", {
-      remedy: $("remedy").value,
-      dose: $("dose").value,
-      by: $("by").value,
-      ts: when.toISOString(),
-      note: $("note").value
-    }).then(function (data) {
-      state.log = data.log;
-      renderMeds();
-      $("remedy").value = "";
-      $("dose").value = "";
-      $("note").value = "";
-      $("when").value = nowLocalInput();
-      setMsg($("doseMsg"), "Dose registrada.", "ok");
-    }).catch(handleError($("doseMsg"))).then(function () { btn.disabled = false; });
+  $("doseForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var w = new Date($("when").value);
+    if (Number.isNaN(w.getTime())) { setMsg($("doseMsg"), "Informe a data e a hora.", "error"); return; }
+    submit(ev.target, $("saveBtn"), $("doseMsg"), "dose", { remedy: $("remedy").value, dose: $("dose").value, comp: $("comp").value || 0, by: $("by").value, ts: w.toISOString(), note: $("note").value }, resetDose);
   });
-
+  $("bathForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    submit(ev.target, $("bSave"), $("bMsg"), "banho", { date: $("bDate").value, local: $("bLocal").value, valor: $("bValor").value, nota: $("bNota").value }, function () { $("bValor").value = "0"; $("bNota").value = ""; $("bDate").value = todayStr(); });
+  });
+  $("buyForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    submit(ev.target, $("cSave"), $("cMsg"), "compra", { date: $("cDate").value, comprimidos: $("cQtd").value, valor: $("cValor").value, nota: $("cNota").value }, function () { $("cQtd").value = ""; $("cValor").value = "0"; $("cNota").value = ""; $("cDate").value = todayStr(); });
+  });
+  $("expForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    submit(ev.target, $("eSave"), $("eMsg"), "despesa", { date: $("eDate").value, categoria: $("eCat").value, desc: $("eDesc").value, valor: $("eValor").value }, function () { $("eDesc").value = ""; $("eValor").value = ""; $("eDate").value = todayStr(); });
+  });
   $("logout").addEventListener("click", function () {
     try { localStorage.removeItem("wasabinha_pin"); } catch (e) {}
-    pin = "";
-    state = { profile: null, log: [] };
-    showGate("");
+    pin = ""; S = { profile: null, log: [], banhos: [], despesas: [], compras: [], saldo: 0 }; showGate("");
   });
 
   /* ---------- Inicio ---------- */
-
-  $("when").value = nowLocalInput();
-  var savedBy = null;
-  try { savedBy = localStorage.getItem("wasabinha_by"); } catch (e) {}
-  if (savedBy) $("by").value = savedBy;
-  $("by").addEventListener("change", function () {
-    try { localStorage.setItem("wasabinha_by", $("by").value); } catch (e) {}
-  });
+  resetDose();
+  ["bDate", "cDate", "eDate"].forEach(function (id) { $(id).value = todayStr(); });
+  var sb = null; try { sb = localStorage.getItem("wasabinha_by"); } catch (e) {}
+  if (sb) $("by").value = sb;
+  $("by").addEventListener("change", function () { try { localStorage.setItem("wasabinha_by", $("by").value); } catch (e) {} });
 
   if (pin) {
-    load().catch(function (error) {
-      if (error && error.code === 401) {
-        try { localStorage.removeItem("wasabinha_pin"); } catch (e) {}
-        pin = "";
-        showGate("");
-      } else {
-        showGate(error && error.message ? error.message : "Erro inesperado.");
-      }
+    load().catch(function (e) {
+      if (e && e.code === 401) { try { localStorage.removeItem("wasabinha_pin"); } catch (x) {} pin = ""; showGate(""); }
+      else showGate(e && e.message ? e.message : "Erro inesperado.");
     });
-  } else {
-    showGate("");
-  }
+  } else showGate("");
 })();
 </script>
 </body>
