@@ -1,0 +1,95 @@
+{
+  "nome": "Wasabi",
+  "raca": "Dachshund (pelo longo)",
+  "sexo": "Fêmea",
+  "pelagem": "Marrom",
+  "nascimentoAprox": "2019-09-17",
+  "nascimentoNota": "Calculado a partir da ficha da clínica (28/07/2026: 6 anos, 10 meses e 11 dias).",
+  "peso": {
+    "kg": 8.5,
+    "data": "2026-07-28",
+    "escore": "6 de 9 (sobrepeso), avaliação de 03/08/2026"
+  },
+  "alimentacao": {
+    "racao": "PremieR Nattú Adultos, Porte Pequeno (Frango, Mandioca, Beterraba, Linhaça e Cranberry)",
+    "porRefeicao": "58,5 g",
+    "vezesPorDia": 2,
+    "totalDia": "117 g",
+    "horarios": "Por volta das 6h e das 19h",
+    "origem": "Orientação nutricional da Dra. Bruna Mietto, 03/08/2026",
+    "notas": [
+      "Petiscos e sobras contam na meta de calorias do dia.",
+      "Pesar a porção em balança de cozinha.",
+      "Pesar a Wasabi uma vez por mês e anotar."
+    ]
+  },
+  "saude": {
+    "historico": [
+      "Nasceu com um problema cardíaco, já operado e tratado.",
+      "Bronquite residual: precisa de remédio quando o tempo muda.",
+      "Vômito repetido depois de comer demais (última crise forte no início de novembro de 2026)."
+    ],
+    "suspeitaAtual": "PDA (persistência do canal arterial), sintomas há mais de 1 ano. Pedido de investigação feito em 28/07/2026.",
+    "exames": {
+      "situacao": "Nenhum foi feito. O pedido tinha validade de 30 dias e venceu por volta de 27/08/2026, então será preciso nova consulta.",
+      "laboratoriais": [
+        "Hemograma",
+        "Glicemia",
+        "Ureia e creatinina",
+        "Fosfatase alcalina, ALT, GGT e albumina",
+        "Triglicérides e colesterol total",
+        "Proteína total"
+      ],
+      "imagem": [
+        "Ultrassom abdominal",
+        "Eletrocardiograma",
+        "Ecocardiograma",
+        "Radiografia de tórax, 3 projeções (LLD, LLE e VD)"
+      ],
+      "preparo": [
+        "Exames de sangue: jejum de 8 horas (12 horas se incluir triglicérides e colesterol).",
+        "Ultrassom: jejum de 8 horas e 1 gota de Luftal por kg do animal, 3 horas antes do exame (instrução da clínica)."
+      ]
+    },
+    "perguntasProximaConsulta": [
+      "Como a suspeita de PDA se relaciona com o problema cardíaco que ela teve ao nascer?",
+      "A tosse/bronquite nas mudanças de tempo pode ter relação com o coração?",
+      "Qual o peso ideal dela e em quanto tempo chegar lá?",
+      "O vômito depois de comer demais precisa de investigação (sangue e ultrassom abdominal)?",
+      "Vale suplementar algo para a coluna (glicosamina, condroitina, ômega 3)?",
+      "Quais sinais exigem ir ao pronto-socorro veterinário na hora?"
+    ],
+    "sinaisDeAlerta": [
+      "Dificuldade para respirar, mesmo em repouso",
+      "Tosse persistente ou cansaço excessivo",
+      "Vômito que não para ou dura mais de um dia, ou com sangue",
+      "Apatia forte, barriga dura ou dolorida, recusa total de água"
+    ]
+  },
+  "banhos": {
+    "regra": "Um banho a cada 35 a 40 dias, no pacote mensal da Petlove.",
+    "historico": [
+      { "data": "2026-09-04", "local": "Petlove", "nota": "" },
+      { "data": "2026-10-09", "local": "Petlove", "nota": "" },
+      { "data": "2026-11-07", "local": "Petlove", "nota": "" },
+      { "data": "2026-11-08", "local": "Cobasi", "nota": "Emergência, depois de vômito" },
+      { "data": "2026-12-06", "local": "Petlove", "nota": "" }
+    ],
+    "cuidados": [
+      "Água morna e secagem completa, por causa da bronquite.",
+      "Evitar corrente de ar logo depois do banho.",
+      "Escovar com frequência entre os banhos (pelo longo)."
+    ]
+  },
+  "veterinaria": {
+    "medica": "Dra. Bruna Mietto Alves dos Santos",
+    "crmv": "CRMV-SP 42634",
+    "clinica": "Centro Veterinário Vila Mariana",
+    "endereco": "Rua Humberto I, 899, Vila Mariana, São Paulo/SP",
+    "telefones": ["(11) 5572-6284", "(11) 94717-4228"],
+    "horario": "Segunda a sexta, 7h às 22h. Sábado e domingo, 8h às 17h.",
+    "foraDoHorario": "Fora do horário, ir a um hospital veterinário 24 horas.",
+    "ultimaConsulta": "2026-07-28",
+    "observacao": "A clínica cobra nova avaliação quando o pedido ou o retorno passam de 30 dias."
+  }
+}
