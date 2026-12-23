@@ -253,7 +253,7 @@
     <summary><h2>Despesas</h2></summary>
     <div class="body">
       <div id="moneyTotals"></div>
-      <details class="sub2"><summary>Registrar despesa</summary>
+      <details class="sub2"><summary>+ Registrar outra despesa (toque aqui)</summary>
         <form id="expForm" autocomplete="off">
           <div class="row">
             <div><label for="eDate">Data</label><input id="eDate" type="date" required></div>
@@ -270,7 +270,7 @@
       </details>
       <h3>Lançamentos</h3>
       <div id="moneyList"></div>
-      <p class="sub">Banhos com valor e compras de comprimidos entram aqui sozinhos.</p>
+      <p class="sub">Banhos com valor, compras de comprimidos e a mensalidade do plano de banhos (dia 30 de cada mês, desde 30/08) entram aqui sozinhos.</p>
     </div>
   </details>
 
@@ -486,6 +486,12 @@
     S.despesas.forEach(function (d) { out.push({ date: d.date, cat: d.categoria, desc: d.desc, valor: d.valor, tipo: "despesa", id: d.id }); });
     S.banhos.forEach(function (b) { if (b.valor > 0) out.push({ date: b.date, cat: "Banho extra", desc: "Banho, " + b.local + (b.nota ? " (" + b.nota + ")" : ""), valor: b.valor, tipo: null }); });
     S.compras.forEach(function (c) { if (c.valor > 0) out.push({ date: c.date, cat: "Remédio", desc: "Compra de " + num(c.comprimidos) + " comprimidos de prednisolona 20 mg" + (c.nota ? " (" + c.nota + ")" : ""), valor: c.valor, tipo: "compra", id: c.id }); });
+    var pl = S.profile.planos.petlove.banhos, t = todayStr(), y = Number(pl.ativoDesde.slice(0, 4)), m = Number(pl.ativoDesde.slice(5, 7)) - 1;
+    for (var i = 0; i < 120; i++) {
+      var d = day30(y + Math.floor((m + i) / 12), (m + i) % 12);
+      if (d > t) break;
+      if (d >= pl.ativoDesde) out.push({ date: d, cat: "Plano", desc: "Mensalidade do plano de banhos Petlove", valor: pl.valorMensal, tipo: null });
+    }
     out.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
     return out;
   }
