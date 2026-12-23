@@ -222,6 +222,16 @@
       <h3>Todas as doses</h3>
       <div id="history"></div>
 
+      <details class="sub2"><summary>Ajustar saldo (contei os comprimidos)</summary>
+        <form id="adjForm" autocomplete="off">
+          <label for="aSaldo">Quantos comprimidos de 20 mg tenho agora?</label>
+          <input id="aSaldo" type="number" inputmode="decimal" step="0.5" min="0" required>
+          <p class="sub">Use depois de contar de verdade. Doses de antes de agora não mexem mais no saldo.</p>
+          <button class="primary" id="aSave" type="submit">Ajustar saldo</button>
+          <div id="aMsg" class="msg" role="status"></div>
+        </form>
+      </details>
+
       <details class="sub2"><summary>Registrar compra de comprimidos</summary>
         <form id="buyForm" autocomplete="off">
           <div class="row">
@@ -563,6 +573,10 @@
   $("bathForm").addEventListener("submit", function (ev) {
     ev.preventDefault();
     submit(ev.target, $("bSave"), $("bMsg"), "banho", { date: $("bDate").value, local: $("bLocal").value, valor: $("bValor").value, nota: $("bNota").value }, function () { $("bValor").value = "0"; $("bNota").value = ""; $("bDate").value = todayStr(); });
+  });
+  $("adjForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    submit(ev.target, $("aSave"), $("aMsg"), "ajuste", { saldo: $("aSaldo").value }, function () { $("aSaldo").value = ""; });
   });
   $("buyForm").addEventListener("submit", function (ev) {
     ev.preventDefault();

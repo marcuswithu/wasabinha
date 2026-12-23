@@ -216,6 +216,13 @@ module.exports = async (req, res) => {
         const { entry, error } = validateDose(body);
         if (error) return res.status(400).json({ error });
         await mutate(LOG_PATH, emptyLog, (list) => { list.push(entry); return list.slice(-3000); });
+      } else if (tipo === "ajuste") {
+        const n = Number(String(body.saldo).replace(",", "."));
+        if (!Number.isFinite(n) || n < 0 || n > 1000) return res.status(400).json({ error: "Saldo inválido." });
+        await mutate(EXTRA_PATH, seedExtra, (extra) => {
+          extra.estoque = { baseSaldo: Math.round(n * 100) / 100, baseTs: new Date().toISOString() };
+          return extra;
+        });
       } else {
         const map = {
           banho: ["banhos", validateBanho],
