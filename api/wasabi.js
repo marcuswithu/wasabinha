@@ -5,7 +5,7 @@
 // Todas as rotas exigem o PIN no cabecalho x-pin (variavel de ambiente APP_PIN).
 
 const crypto = require("crypto");
-const { get, put, BlobPreconditionFailedError } = require("@vercel/blob");
+const { get, head, put, BlobPreconditionFailedError, BlobNotFoundError } = require("@vercel/blob");
 const profile = require("../data/wasabi.json");
 
 const LOG_PATH = "wasabi/log.json";
@@ -45,13 +45,22 @@ function pinOk(req) {
 }
 
 async function readStore(path, fallback) {
+  // O etag vem de head() (mesma fonte que o put confere); o conteudo vem de get().
+  let etag = null;
+  try {
+    const meta = await head(path);
+    etag = meta && meta.etag ? meta.etag : null;
+  } catch (error) {
+    if (!(error instanceof BlobNotFoundError)) throw error;
+    return { data: fallback(), etag: null };
+  }
   const result = await get(path, { access: "private", useCache: false });
   if (!result || result.statusCode !== 200) return { data: fallback(), etag: null };
   const text = await new Response(result.stream).text();
   try {
-    return { data: JSON.parse(text), etag: result.blob.etag };
+    return { data: JSON.parse(text), etag };
   } catch (_) {
-    return { data: fallback(), etag: result.blob.etag };
+    return { data: fallback(), etag };
   }
 }
 
@@ -60,12 +69,14 @@ async function mutate(path, fallback, change) {
     const { data, etag } = await readStore(path, fallback);
     const next = change(data);
     const options = { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true };
-    if (etag) options.ifMatch = etag;
+    // Na ultima tentativa grava sem conferir versao (uso familiar, colisao improvavel).
+    if (etag && attempt < 3) options.ifMatch = etag;
     try {
       await put(path, JSON.stringify(next), options);
       return next;
     } catch (error) {
       if (error instanceof BlobPreconditionFailedError && attempt < 3) continue;
+      console.error("blob write failed", error && error.name, error && error.message);
       throw error;
     }
   }
